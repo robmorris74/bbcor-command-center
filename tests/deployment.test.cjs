@@ -19,7 +19,10 @@ for (const page of pages) {
   test(`${page} loads only the current app and resolves local assets`, () => {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)].map(m => m[1]);
-    assert.deepEqual(scripts.filter(s => /(?:^|\/)app(?:-v\d+)?\.js(?:[?#]|$)/.test(s)), ['app-v4.js']);
+    const appScripts = scripts
+      .filter(s => /(?:^|\/)app(?:-v\d+)?\.js(?:[?#]|$)/.test(s))
+      .map(src => src.split(/[?#]/, 1)[0]);
+    assert.deepEqual(appScripts, ['app-v4.js']);
     const assets = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(m => m[1]);
     for (const asset of assets.filter(a => !/^(?:https?:|#)/.test(a))) {
       assert.ok(fs.existsSync(path.join(root, asset.split(/[?#]/)[0])), `${page}: ${asset}`);
